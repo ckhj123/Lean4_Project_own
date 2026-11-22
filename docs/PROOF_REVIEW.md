@@ -81,3 +81,19 @@ The Z production extension at `k = 0` is not skew-symmetric; this is
 formalized by `zMatrix_zero_not_skewSymmetric`. The stated Z properties
 therefore use `k ≥ 1`. The Y row-sum and smoothability theorems also use
 the nondegenerate source range `k > 0`. These are the parameter ranges of the Lean statements.
+
+## Section 3 additions on ai
+
+[LeanProject/SmoothableCycles.lean](../LeanProject/SmoothableCycles.lean)
+adapts the local Section 3 development to this repository's production matrices
+and smoothable-edge predicate.
+
+- Lemma 3.2: `cMatrixI_adjacent_smoothable` covers the remaining C-family
+  case with positive row radii. Within `ValidC n k`, the cycle fails exactly
+  when `k = 1` and every bit is true, which gives the zero matrix.
+- Lemma 3.3: `lemma3_3` shows that for each edge in a standard smoothable
+  cycle of a skew-symmetric matrix with zero row sums, each angle coefficient
+  is 0, 1, or 2, and their sum over the other vertices is 2.
+
+These additions are pending mathematical review. The review recorded above
+applies to the original 15 properties.
