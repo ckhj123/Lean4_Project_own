@@ -1,10 +1,9 @@
 # Proof review and provenance
 
-The `main` branch contains all 15 properties for the five families.
+The `ai` branch contains all 15 properties for the five families.
 The project team confirmed review of the five cyclic adjacent smoothability
-proofs as of `629f2f1` before merging them into `main`. Lean verification
-and proof provenance are recorded below.
-
+proofs as of `629f2f1`. Lean verification and proof provenance are
+recorded below.
 
 The production matrices are defined in `LeanProject/Families.lean` over `ℂ`.
 The graph predicates are in `LeanProject/SkewMatrixGraph.lean`. The milestone
