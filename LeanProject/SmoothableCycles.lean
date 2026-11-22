@@ -18,10 +18,12 @@ section CFamily
 
 variable {n k : ℕ} (hd : 0 < Nat.gcd n k) (I : Fin (Nat.gcd n k) → Bool)
 
-private def cRowRadius (i : Fin n) : ℕ :=
+/-- The seed radius of row i in the C family with sequence I. -/
+def cRowRadius (i : Fin n) : ℕ :=
   k - (I ⟨i.val % Nat.gcd n k, Nat.mod_lt _ hd⟩).toNat
 
-private theorem cMatrixI_apply_sub [NeZero n] (i j : Fin n) :
+/-- Read a C entry at the cyclic difference of its column and row indices. -/
+theorem cMatrixI_apply_sub [NeZero n] (i j : Fin n) :
     cMatrixI n k hd I i j = cFirstRow n (cRowRadius hd I i) (j - i) := by
   have hcast : Fin.ofNat n i.val = i := by
     ext
@@ -144,7 +146,7 @@ section AngleWeights
 variable {n : ℕ} {B : Matrix (Fin n) (Fin n) ℂ}
 
 /-- Skew symmetry with the indices ordered as in the row difference. -/
-private theorem skew_entry (hB : IsSkewSymmetric B) (i j : Fin n) :
+theorem skew_entry (hB : IsSkewSymmetric B) (i j : Fin n) :
     B j i = -B i j :=
   congrFun (congrFun hB i) j
 

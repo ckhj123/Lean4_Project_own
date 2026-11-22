@@ -97,3 +97,12 @@ and smoothable-edge predicate.
 
 These additions are pending mathematical review. The review recorded above
 applies to the original 15 properties.
+
+[LeanProject/EqualCycleClassification.lean](../LeanProject/EqualCycleClassification.lean)
+adapts Lemma 3.4 and its supporting results from the local Section 3
+development. Given a skew-symmetric matrix with zero row sums and a standard
+smoothable cycle with equal edge entries, `lemma3_4` proves projective
+equivalence to the production `cMatrixI`. Its conclusion includes `ValidC`
+and positive row radii. The proof normalizes the cycle, reconstructs each
+signed row, and recovers the Boolean sequence from the period `gcd(n,k)`.
+Mathematical review is pending.
