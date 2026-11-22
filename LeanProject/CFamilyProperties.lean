@@ -27,7 +27,7 @@ theorem cyclicRightShift_apply_sub {n : ℕ} [NeZero n] {α : Type*}
       abel
 
 /-- The seed row changes sign under cyclic negation. -/
-private theorem cFirstRow_neg {n k : ℕ} (h : ValidC n k) (a : Fin n) :
+theorem cFirstRow_neg {n k : ℕ} (h : ValidC n k) (a : Fin n) :
     cFirstRow n k (-a) = -cFirstRow n k a := by
   haveI : NeZero n := ⟨by have := h.2.1; omega⟩
   by_cases ha : a = 0
@@ -53,7 +53,7 @@ private theorem cFirstRow_neg {n k : ℕ} (h : ValidC n k) (a : Fin n) :
       simp [cFirstRow, hnv, hav.ne', hnpos.ne', hp, hn, hnp, hnn]
 
 /-- Every C entry is the seed value at the cyclic column-minus-row difference. -/
-private theorem cMatrix_apply {n k : ℕ} (h : ValidC n k) (i j : Fin n) :
+theorem cMatrix_apply {n k : ℕ} (h : ValidC n k) (i j : Fin n) :
     cMatrix n k i j = cFirstRow n k (j - i) := by
   haveI : NeZero n := ⟨by have := h.2.1; omega⟩
   have hcast : Fin.ofNat n i.val = i := by
