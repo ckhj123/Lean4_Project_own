@@ -112,59 +112,44 @@ def deltaY (k : ℕ) (j : Fin (2 * (2 * k + 1))) : ℂ :=
 -- Proof for yRow0
 -------------------------------------------------------------------------------
 
+private lemma sum_Ico_eq_const {f : ℕ → ℂ} {a b : ℕ} (c : ℂ)
+    (hc : ∀ j ∈ Finset.Ico a b, f j = c) :
+    ∑ j ∈ Finset.Ico a b, f j = ((b - a : ℕ) : ℂ) * c := by
+  rw [Finset.sum_congr rfl hc]
+  simp
+
 theorem yRow0_sum_zero (k : ℕ) (hk : 0 < k) : ∑ j, yRow0 k j = 0 := by
   let n := 2 * (2 * k + 1)
-  have hn2 : 2 ≤ n / 2 := by dsimp [n]; omega
-  have hn : n / 2 ≤ n := by dsimp [n]; omega
+  have hn : 2 ≤ n / 2 ∧  n / 2 ≤ n:= by dsimp [n]; omega
   -- 1. Bridge Fin sum to range sum
   have h_eq : ∑ j : Fin n, yRow0 k j = ∑ j ∈ Finset.range n, yRow0_nat k j := by
     change ∑ j : Fin n, yRow0_nat k j.val = ∑ j ∈ Finset.range n, yRow0_nat k j
     exact Fin.sum_univ_eq_sum_range (yRow0_nat k) n
   rw [h_eq]
   -- 2. Partition range n into [0, 2), [2, n/2), and [n/2, n)
-  rw [← Finset.sum_range_add_sum_Ico (yRow0_nat k) hn]
-  rw [← Finset.sum_range_add_sum_Ico (yRow0_nat k) hn2]
+  rw [
+      ← Finset.sum_range_add_sum_Ico (yRow0_nat k) hn.2,
+      ← Finset.sum_range_add_sum_Ico (yRow0_nat k) hn.1]
   -- Evaluate head interval [0, 2)
   have h_head : ∑ j ∈ Finset.range 2, yRow0_nat k j = 2 := by
-    rw [Finset.sum_range_succ, Finset.sum_range_one]
-    dsimp [yRow0_nat]
-    ring
+    simp [Finset.sum_range_succ, yRow0_nat]
   -- Evaluate middle interval [2, n/2)
-  have h_mid : ∑ j ∈ Finset.Ico 2 (n / 2), yRow0_nat k j = ((n / 2 - 2 : ℕ) : ℂ) := by
-    have h_mid_eq : ∀ j ∈ Finset.Ico 2 (n / 2), yRow0_nat k j = 1 := by
-      intro j hj
-      rw [Finset.mem_Ico] at hj
-      rcases hj with ⟨hj1, hj2⟩
-      dsimp [yRow0_nat]
-      split_ifs with c1 c2
-      · omega
-      · omega
-      · rfl
-    rw [Finset.sum_congr rfl h_mid_eq, Finset.sum_const]
+  have h_mid : ∑ j ∈ Finset.Ico 2 (n / 2), yRow0_nat k j = ((n / 2 - 2 : ℕ) : ℂ) * 1:= by
+    rw[Finset.sum_congr rfl fun j hj => by
+          simp only [Finset.mem_Ico, yRow0_nat, n] at *; split_ifs <;> first | omega | rfl]
     simp
   -- Evaluate tail interval [n/2, n)
-  have h_tail : ∑ j ∈ Finset.Ico (n / 2) n, yRow0_nat k j = -((n - n / 2 : ℕ) : ℂ) := by
-    have h_tail_eq : ∀ j ∈ Finset.Ico (n / 2) n, yRow0_nat k j = -1 := by
-      intro j hj
-      rw [Finset.mem_Ico] at hj
-      rcases hj with ⟨hj1, hj2⟩
-      dsimp [yRow0_nat]
-      split_ifs with c1 c2 c3
-      · omega
-      · omega
-      · omega
-      · rfl
-    rw [Finset.sum_congr rfl h_tail_eq, Finset.sum_const]
-    simp
-  rw [h_head, h_mid, h_tail]
+  have h_tail : ∑ j ∈ Finset.Ico (n / 2) n, yRow0_nat k j = ((n - n / 2 : ℕ) : ℂ) * (-1):= by
+    apply sum_Ico_eq_const
+    intro j hj
+    simp only [Finset.mem_Ico, yRow0_nat, n] at *
+    split_ifs <;> first | omega | rfl
+  rw [h_head, h_mid,h_tail]
   -- 3. Resolve natural subtraction BEFORE casting to ℂ
-  have h1 : n / 2 - 2 = 2 * k - 1 := by dsimp [n]; omega
-  have h2 : n - n / 2 = 2 * k + 1 := by dsimp [n]; omega
-  rw [h1, h2]
-  have hk_ge : 1 ≤ 2 * k := by omega
-  rw [Nat.cast_sub hk_ge]
-  push_cast
-  ring
+  have : n / 2 - 2 = 2 * k - 1 ∧ n - n / 2 = 2 * k + 1:= by dsimp [n]; omega
+  rw [this.1, this.2, Nat.cast_sub (by omega)]
+  push_cast ; ring
+
 -------------------------------------------------------------------------------
 -- Proof for deltaY and yRow1
 -------------------------------------------------------------------------------
@@ -175,13 +160,12 @@ lemma deltaY_sum_zero (k : ℕ) (hk : 0 < k) : ∑ j : Fin (2 * (2 * k + 1)), de
     change ∑ j : Fin n, deltaY_nat k j.val = ∑ j ∈ Finset.range n, deltaY_nat k j
     exact Fin.sum_univ_eq_sum_range (deltaY_nat k) n
   rw [h_eq]
-  have h2 : 2 ≤ 2 * k + 1 := by omega
-  have hmid : 2 * k + 1 ≤ 2 * k + 3 := by omega
+  have h2 : 2 ≤ 2 * k + 1 ∧ 2 * k + 1 ≤ 2 * k + 3:= by omega
   have htail : 2 * k + 3 ≤ n := by dsimp [n]; omega
   -- Split range n into four sub-intervals using exact arithmetic bounds
-  rw [← Finset.sum_range_add_sum_Ico (deltaY_nat k) htail]
-  rw [← Finset.sum_range_add_sum_Ico (deltaY_nat k) hmid]
-  rw [← Finset.sum_range_add_sum_Ico (deltaY_nat k) h2]
+  rw [← Finset.sum_range_add_sum_Ico (deltaY_nat k) htail,
+      ← Finset.sum_range_add_sum_Ico (deltaY_nat k) h2.2,
+      ← Finset.sum_range_add_sum_Ico (deltaY_nat k) h2.1]
   -- 1. Interval [0, 2)
   have h_head : ∑ j ∈ Finset.range 2, deltaY_nat k j = -4 := by
     rw [Finset.sum_range_succ, Finset.sum_range_one]
@@ -241,7 +225,6 @@ theorem yMatrix_all_row_sums_zero (k : ℕ) (hk : 0 < k) : AllRowSum_C (yMatrix 
   intro i
   dsimp [AllRowSum_C, rowSumC, yMatrix]
   exact yRow_sum_zero k hk i.val
-
 
 
 -------------------------------------------------------------
@@ -313,11 +296,7 @@ lemma deltaRow1_sum_zero (k : ℕ) :
     intro j hj
     have hj4 : 4 ≤ j := (Finset.mem_Ico.mp hj).1
     dsimp [w]
-    split_ifs <;> ring_nf
-    · omega
-    · omega
-    · omega
-    omega
+    split_ifs <;> first | omega |ring_nf
   rw [h_head, h_tail] ; ring
 
 lemma zRow1_eq_zRow0_add_delta (k : ℕ) (hk : 0 < k) (j : Fin (5 * (2 * k + 1))) :
@@ -382,26 +361,16 @@ theorem zRow2_sum_zero (k : ℕ) (hk : 0 < k) : ∑ j, zRow2 k j = 0 := by
   have h_mid : ∀ j, 4 ≤ j → j < c → w j = 1 := by
     intro j hj4 hjc
     dsimp [w, c, n]
-    split_ifs <;> ring_nf
-    · omega
-    · omega
-    · omega
-    · omega
+    split_ifs <;> first | omega | ring
   have h_tail : ∀ j, c ≤ j → j < n → w j = -1 := by
     intro j hjc hjn
     dsimp [w, c, n]
-    split_ifs <;> ring_nf
-    · omega
-    · omega
-    · omega
-    · omega
+    split_ifs <;> first | omega | ring
   rw [h_eq]
   rw [sum_piecewise_row h_head_bound h_c_bound w (-1) h_head h_mid h_tail]
   have h_c : c = 5 * k + 5 := by dsimp [c, n]; omega
   have h_n : n = 5 * (2 * k + 1) := rfl
-  rw [h_c, h_n]
-  push_cast
-  ring
+  rw [h_c, h_n]; push_cast ; ring
 
 
 
@@ -420,33 +389,22 @@ theorem zRow3_sum_zero (k : ℕ) (hk : 0 < k) : ∑ j, zRow3 k j = 0 := by
   have h_eq : (∑ j : Fin n, zRow3 k j) = ∑ j ∈ Finset.range n, w j := by
     change (∑ j : Fin n, w j.val) = ∑ j ∈ Finset.range n, w j
     exact Fin.sum_univ_eq_sum_range w n
-  have h_head_bound : 4 ≤ c := by dsimp [c, n]; omega
-  have h_c_bound : c ≤ n := by dsimp [c, n]; omega
+  have h_bound : 4 ≤ c ∧ c ≤ n:= by dsimp [c, n]; omega
   have h_head : ∑ j ∈ Finset.range 4, w j = -5 := by
     norm_num [w, Finset.sum_range_succ]
   have h_mid : ∀ j, 4 ≤ j → j < c → w j = 1 := by
     intro j hj4 hjc
     dsimp [w, c, n]
-    split_ifs <;> ring_nf
-    · omega
-    · omega
-    · omega
-    · omega
+    split_ifs <;> first | omega | ring
   have h_tail : ∀ j, c ≤ j → j < n → w j = -1 := by
     intro j hjc hjn
     dsimp [w, c, n]
-    split_ifs <;> ring_nf
-    · omega
-    · omega
-    · omega
-    · omega
+    split_ifs <;> first | omega | ring
   rw [h_eq]
-  rw [sum_piecewise_row h_head_bound h_c_bound w (-5) h_head h_mid h_tail]
+  rw [sum_piecewise_row h_bound.1 h_bound.2 w (-5) h_head h_mid h_tail]
   have h_c : c = 5 * k + 7 := by dsimp [c, n]; omega
   have h_n : n = 5 * (2 * k + 1) := rfl
-  rw [h_c, h_n]
-  push_cast
-  ring
+  rw [h_c, h_n]; push_cast ; ring
 
 theorem zRow4_sum_zero (k : ℕ) (hk : 0 < k) : ∑ j, zRow4 k j = 0 := by
   let n := 5 * (2 * k + 1)
@@ -462,32 +420,22 @@ theorem zRow4_sum_zero (k : ℕ) (hk : 0 < k) : ∑ j, zRow4 k j = 0 := by
   have h_eq : (∑ j : Fin n, zRow4 k j) = ∑ j ∈ Finset.range n, w j := by
     change (∑ j : Fin n, w j.val) = ∑ j ∈ Finset.range n, w j
     exact Fin.sum_univ_eq_sum_range w n
-  have h_head_bound : 5 ≤ c := by dsimp [c, n]; omega
-  have h_c_bound : c ≤ n := by dsimp [c, n]; omega
+  have h_bound : 5 ≤ c ∧ c ≤ n:= by dsimp [c, n]; omega
   have h_head : ∑ j ∈ Finset.range 5, w j = -4 := by
     norm_num [w, Finset.sum_range_succ]
   have h_mid : ∀ j, 5 ≤ j → j < c → w j = 1 := by
     intro j hj4 hjc
     dsimp [w, c, n]
-    split_ifs <;> ring_nf
-    · omega
-    · omega
-    · omega
-    · omega
-    · omega
+    split_ifs <;> first | omega | ring
   have h_tail : ∀ j, c ≤ j → j < n → w j = -1 := by
     intro j hjc hjn
     dsimp [w, c, n]
-    split_ifs <;> ring_nf
-    · omega
-    · omega
-  rw [h_eq]
-  rw [sum_piecewise_row h_head_bound h_c_bound w (-4) h_head h_mid h_tail]
+    split_ifs <;> first | omega | ring
+  rw [h_eq, sum_piecewise_row h_bound.1 h_bound.2 w (-4) h_head h_mid h_tail]
   have h_c : c = 5 * k + 7 := by dsimp [c, n]; omega
   have h_n : n = 5 * (2 * k + 1) := rfl
-  rw [h_c, h_n]
-  push_cast
-  ring
+  rw [h_c, h_n]; push_cast ; ring
+
 
 
 

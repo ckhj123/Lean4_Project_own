@@ -49,10 +49,10 @@ private theorem cFirstRow_variable_drop [NeZero n] {a b : ℕ}
   simp only [cFirstRow, hp]
   split_ifs <;>
     first
-    | (omega; done)
+    | (omega)
     | (refine ⟨0, ?_⟩; norm_num; done)
     | (refine ⟨1, ?_⟩; norm_num; done)
-    | (refine ⟨2, ?_⟩; norm_num; done)
+    | (refine ⟨2, ?_⟩; norm_num)
 
 /-- The variable-radius C case of Lemma 3.2, with positive radius in every row. -/
 theorem cMatrixI_adjacent_smoothable (h : ValidC n k)
