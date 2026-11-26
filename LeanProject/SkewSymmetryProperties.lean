@@ -2,7 +2,7 @@ import LeanProject.CFamilyProperties
 
 /-!
 # Skew-symmetry of the integrated matrix families
-
+# Theorem C- sufficiency, part 2
 The ordinary C-family theorem is imported from `CFamilyProperties`. The fixed
 X matrices are checked entrywise. For Y and Z, a periodic-row criterion reduces
 the proof to compatibility of their seed rows at each cyclic block separation.

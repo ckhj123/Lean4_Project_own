@@ -1,10 +1,12 @@
-import Mathlib
+
 
 import LeanProject.SkewMatrixGraph
 import LeanProject.Families
 import LeanProject.CFamilyProperties
 
-/-!-/
+/-!
+# Theorem C - sufficiency, part 3 (section 1)
+-/
 namespace SkewMatrixGraph
 
 theorem IsSmoothableEdge_equiv {n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ)

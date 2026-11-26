@@ -3,6 +3,7 @@ import LeanProject.Families
 
 /-
 Establish the RowSum equals zero for each representative matrix
+# Theorem C- sufficiency, part 1
 -/
 
 open Finset
