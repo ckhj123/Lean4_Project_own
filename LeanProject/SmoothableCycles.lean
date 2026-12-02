@@ -1,7 +1,7 @@
 import LeanProject.SmoothabilityProperties
 
 /-!
-# Smoothable cycles: Lemmas 3.2 and 3.3
+# Smoothable cycles: Lemmas 3.2 (Thm. C section 3 (part 3)) and 3.3
 
 The variable-radius C family completes the standard-cycle checks from Lemma 3.2
 once the degenerate zero matrix is excluded. Lemma 3.3 constrains the angle
@@ -140,6 +140,18 @@ theorem cMatrixI_has_standard_smoothable_cycle_iff (h : ValidC n k) :
       simpa [hab] using ha
 
 end CFamily
+
+
+
+
+
+
+
+
+
+
+
+/- STart proving Lemma 3.3-/
 
 section AngleWeights
 

@@ -2,7 +2,9 @@ import LeanProject.SkewSymmetryProperties
 import LeanProject.Smooth_cycle
 
 /-! Smoothability of cyclic adjacent edges in the C, X₄, X₅, Y, and Z families.
-The periodic families reduce to their seed edges by simultaneous cyclic shifts. -/
+The periodic families reduce to their seed edges by simultaneous cyclic shifts.
+# Theorem C - sufficiency, part 3 (section 2)
+ -/
 
 namespace SkewMatrixGraph
 
