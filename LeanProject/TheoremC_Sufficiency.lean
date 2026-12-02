@@ -1,6 +1,14 @@
 import LeanProject.AddSumLemma
 import LeanProject.SmoothableCycles
 
+/-! This file summerize the 3 part of the proof of THeorem C:
+For each matrix in Family C,Y,Z, X₄ , X₅, C_I:
+
+1: The sum of each row is 0
+2: The matrix is skew-symm
+3: Lemma 3.2 - they have cycle of smoothable edges
+  -/
+
 open BigOperators
 
 namespace SkewMatrixGraph
